@@ -1,4 +1,5 @@
 **
+!release-metadata.json
 !services/
 !services/query_api/
 !services/query_api/**

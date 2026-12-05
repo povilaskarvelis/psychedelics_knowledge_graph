@@ -329,6 +329,18 @@ class QueryApiTest(unittest.TestCase):
             self.assertEqual(invalid_cursor.json()["error"], "invalid_query")
 
             mcp_headers = {"Accept": "application/json, text/event-stream", "Host": "localhost"}
+            initialized = client.post("/mcp", headers=mcp_headers, json={
+                "jsonrpc": "2.0", "id": 1, "method": "initialize",
+                "params": {
+                    "protocolVersion": "2025-11-25",
+                    "capabilities": {},
+                    "clientInfo": {"name": "test", "version": "1"},
+                },
+            })
+            self.assertEqual(initialized.status_code, 200)
+            release_path = Path(__file__).resolve().parents[1] / "release-metadata.json"
+            expected_version = json.loads(release_path.read_text(encoding="utf-8"))["version"]
+            self.assertEqual(initialized.json()["result"]["serverInfo"]["version"], expected_version)
             for arguments, is_error in [
                 ({"graph_view": "condition_indication"}, True),
                 ({"subject_ids": ["compound:psilocybin"],

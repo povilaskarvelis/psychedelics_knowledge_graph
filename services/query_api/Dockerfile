@@ -14,6 +14,7 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt \
     && chown app:app /data
 
 COPY services /app/services
+COPY release-metadata.json /app/
 
 USER app
 EXPOSE 8000

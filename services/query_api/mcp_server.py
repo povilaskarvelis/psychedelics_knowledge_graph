@@ -7,7 +7,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 
-from .config import Settings
+from .config import ROOT, Settings
 from .models import PaperFilters, PaperQuery, RelationshipFilters, RelationshipQuery
 from .repository import QueryService
 
@@ -77,6 +77,9 @@ def create_mcp_server(
         json_response=True,
         transport_security=transport_security,
     )
+    # FastMCP 1.x otherwise advertises the SDK's version during initialization.
+    with (ROOT / "release-metadata.json").open(encoding="utf-8") as release_file:
+        mcp._mcp_server.version = json.load(release_file)["version"]
 
     @mcp.tool()
     def get_release_info() -> dict[str, Any]:
